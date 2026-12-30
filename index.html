@@ -1,0 +1,450 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patrick World 🐰</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#d9ffad,#8ee6a0);
+    color: #174d29;
+    text-align: center;
+    transition: .3s;
+}
+
+body.dark {
+    background: linear-gradient(135deg,#101c16,#263d2b);
+    color: white;
+}
+
+header {
+    background: #174d29;
+    color: white;
+    padding: 18px;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+button {
+    border: none;
+    background: #174d29;
+    color: white;
+    padding: 13px 20px;
+    border-radius: 12px;
+    margin: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    background: #32894a;
+    transform: scale(1.05);
+}
+
+.hero {
+    padding: 45px 15px;
+}
+
+.hero h1 {
+    font-size: clamp(35px,8vw,65px);
+}
+
+.bunny {
+    font-size: 120px;
+    display: inline-block;
+    animation: bounce 1.7s infinite;
+}
+
+@keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+
+.card {
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 25px 18px;
+    border-radius: 22px;
+    background: #ffffffd9;
+    box-shadow: 0 8px 25px #174d2920;
+}
+
+.dark .card {
+    background: #263d30;
+    color: white;
+}
+
+.dark .card h2 {
+    color: #a4f0a8;
+}
+
+.slogan {
+    font-size: clamp(25px,6vw,42px);
+    font-weight: bold;
+    margin: 20px;
+}
+
+.score {
+    font-size: 36px;
+    font-weight: bold;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(145px,1fr));
+    gap: 13px;
+    max-width: 850px;
+    margin: auto;
+}
+
+.meme {
+    background: #eaffd8;
+    border-radius: 17px;
+    padding: 20px 10px;
+    font-size: 48px;
+}
+
+.dark .meme {
+    background: #385440;
+}
+
+.meme p {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.progress {
+    max-width: 400px;
+    height: 18px;
+    background: #b7d9b0;
+    border-radius: 20px;
+    margin: 15px auto;
+    overflow: hidden;
+}
+
+.progress div {
+    height: 100%;
+    width: 0;
+    background: #2d9c50;
+    transition: .3s;
+}
+
+#message,#randomText,#quizResult {
+    font-size: 20px;
+    font-weight: bold;
+    min-height: 28px;
+    margin: 18px;
+}
+
+#patrick {
+    font-size: 75px;
+}
+
+input[type=range] {
+    accent-color: #267c3e;
+}
+
+.falling {
+    position: fixed;
+    top: -50px;
+    font-size: 30px;
+    pointer-events: none;
+    z-index: 10;
+    animation: fall 2.5s linear forwards;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(600deg);
+        opacity: 0;
+    }
+}
+
+footer {
+    background: #174d29;
+    color: white;
+    padding: 30px;
+    margin-top: 40px;
+}
+
+@media(max-width:600px) {
+    header {
+        justify-content: center;
+    }
+    .bunny {
+        font-size: 95px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>🐰 PATRICK WORLD</h2>
+    <nav>
+        <a href="#sound">Sound</a>
+        <a href="#game">Spiel</a>
+        <a href="#memes">Memes</a>
+        <a href="#quiz">Quiz</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <div class="bunny">🐰</div>
+    <h1>PATRICK KAPUSTOCHKA</h1>
+    <div class="slogan">Петрик, капусточка! 🥬</div>
+    <p>Die ultimative Patrick-Meme-Welt!</p>
+    <button onclick="sayPatrick()">🐰 Patrick begrüßen</button>
+    <button onclick="toggleDark()">🌙 Design wechseln</button>
+    <div id="message"></div>
+</section>
+
+<section class="card" id="sound">
+    <h2>🔊 Patrick Sound-Zentrale</h2>
+    <p>Der originale Sound als Audiodatei.</p>
+
+    <audio id="patrickAudio" preload="auto">
+        <source src="patrick.mp3" type="audio/mpeg">
+    </audio>
+
+    <button onclick="playPatrick()">▶ PATRICK SOUND</button>
+    <button onclick="stopPatrick()">⏹ STOP</button>
+
+    <p id="soundStatus">Bereit für Patrick!</p>
+</section>
+
+<section class="card" id="game">
+    <h2>🥬 Patrick Kohl-Klicker</h2>
+    <div id="patrick">🐰</div>
+    <div class="score" id="score">0 🥬</div>
+    <h3 id="level">Level 1</h3>
+
+    <div class="progress">
+        <div id="progressBar"></div>
+    </div>
+
+    <p id="progressText">Noch 10 Kohl bis zum nächsten Level!</p>
+
+    <button onclick="feedPatrick()">🥬 Kohl geben</button>
+    <button onclick="bonus()">⭐ Bonus-Kohl</button>
+    <button onclick="resetGame()">🔄 Neustart</button>
+</section>
+
+<section class="card">
+    <h2>🏆 Patrick-Statistik</h2>
+    <div class="grid">
+        <div class="meme">🥬<p id="total">0 gesammelt</p></div>
+        <div class="meme">⭐<p id="best">0 Bestwert</p></div>
+        <div class="meme">👑<p id="rank">Anfänger</p></div>
+    </div>
+</section>
+
+<section class="card" id="memes">
+    <h2>😂 Patrick Meme-Galerie</h2>
+    <div class="grid">
+        <div class="meme">🐰<p>Patrick ist da!</p></div>
+        <div class="meme">🥬<p>Kohl-Alarm!</p></div>
+        <div class="meme">👑🐰<p>Kohl-König</p></div>
+        <div class="meme">😂<p>Patrick.exe</p></div>
+        <div class="meme">💚🐰<p>Patrick-Liebe</p></div>
+        <div class="meme">🥬🥬<p>Kohl-Modus</p></div>
+    </div>
+</section>
+
+<section class="card">
+    <h2>🎲 Patrick-Zufallsgenerator</h2>
+    <button onclick="randomPatrick()">🎲 Überraschung!</button>
+    <div id="randomText"></div>
+</section>
+
+<section class="card" id="quiz">
+    <h2>🧠 Patrick-Quiz</h2>
+    <p>Wofür steht der berühmte Patrick-Spruch?</p>
+
+    <div id="answers">
+        <button onclick="answer(false)">🍕 Pizza</button>
+        <button onclick="answer(true)">🥬 Kohl</button>
+        <button onclick="answer(false)">🚗 Autos</button>
+    </div>
+
+    <div id="quizResult"></div>
+    <button onclick="newQuestion()">🔄 Neu starten</button>
+</section>
+
+<section class="card">
+    <h2>🎉 Konfetti-Modus</h2>
+    <button onclick="celebrate()">🎉 FEIERN!</button>
+</section>
+
+<footer>
+    <h2>🐰 LONG LIVE PATRICK 🥬</h2>
+    <p>Петрик, капусточка!</p>
+    <p>Patrick World · Fan-Meme-Projekt</p>
+</footer>
+
+<script>
+let score = 0;
+let best = Number(localStorage.getItem("patrickBest")) || 0;
+let total = 0;
+let quizDone = false;
+
+const audio = document.getElementById("patrickAudio");
+
+function playPatrick() {
+    audio.currentTime = 0;
+
+    audio.play().then(() => {
+        document.getElementById("soundStatus").textContent =
+            "🐰 Patrick spricht!";
+    }).catch(() => {
+        document.getElementById("soundStatus").textContent =
+            "Audio nicht gefunden. Bitte patrick.mp3 hochladen!";
+    });
+}
+
+function stopPatrick() {
+    audio.pause();
+    audio.currentTime = 0;
+    document.getElementById("soundStatus").textContent =
+        "Sound gestoppt.";
+}
+
+function sayPatrick() {
+    document.getElementById("message").textContent =
+        "ПЕТРИК, КАПУСТОЧКА!!! 🐰🥬";
+    playPatrick();
+}
+
+function feedPatrick() {
+    score++;
+    total++;
+    updateGame();
+    document.getElementById("patrick").textContent = "🐰🥬";
+}
+
+function bonus() {
+    score += 5;
+    total += 5;
+    updateGame();
+    document.getElementById("message").textContent =
+        "⭐ FÜNF BONUS-KOHL!";
+}
+
+function updateGame() {
+    const level = Math.floor(score / 10) + 1;
+
+    if (score > best) {
+        best = score;
+        localStorage.setItem("patrickBest", best);
+    }
+
+    document.getElementById("score").textContent = score + " 🥬";
+    document.getElementById("level").textContent = "Level " + level;
+    document.getElementById("total").textContent = total + " gesammelt";
+    document.getElementById("best").textContent = best + " Bestwert";
+
+    let rank = "Anfänger";
+    if (level >= 3) rank = "Kohl-Fan";
+    if (level >= 5) rank = "Patrick-Profi";
+    if (level >= 10) rank = "Kohl-König 👑";
+
+    document.getElementById("rank").textContent = rank;
+
+    const progress = (score % 10) * 10;
+    document.getElementById("progressBar").style.width = progress + "%";
+
+    document.getElementById("progressText").textContent =
+        "Noch " + (10 - score % 10) + " Kohl bis zum nächsten Level!";
+}
+
+function resetGame() {
+    score = 0;
+    updateGame();
+    document.getElementById("patrick").textContent = "🐰";
+}
+
+function randomPatrick() {
+    const texts = [
+        "ПЕТРИК, КАПУСТОЧКА! 🥬",
+        "Patrick ist im Kohl-Modus!",
+        "Der Kohl-König ist erwacht! 👑",
+        "Patrick tanzt durch die Nacht!",
+        "Kaninchen-Power auf 100 Prozent!",
+        "Kohl wurde erfolgreich entdeckt!",
+        "Patrick.exe funktioniert perfekt!"
+    ];
+
+    document.getElementById("randomText").textContent =
+        texts[Math.floor(Math.random() * texts.length)];
+}
+
+function toggleDark() {
+    document.body.classList.toggle("dark");
+}
+
+function celebrate() {
+    const emojis = ["🥬","🐰","⭐","💚","🎉"];
+
+    for (let i = 0; i < 35; i++) {
+        const item = document.createElement("div");
+        item.className = "falling";
+        item.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        item.style.left = Math.random() * 100 + "vw";
+        item.style.animationDelay = Math.random() * 1.5 + "s";
+        document.body.appendChild(item);
+
+        setTimeout(() => item.remove(), 4000);
+    }
+
+    document.getElementById("message").textContent =
+        "🎉 PATRICK FEIERT!!!";
+}
+
+function answer(correct) {
+    if (quizDone) return;
+
+    quizDone = true;
+    document.getElementById("quizResult").textContent =
+        correct ? "RICHTIG! 🥬 Du kennst Patrick!" :
+        "Nicht ganz! Der Spruch bezieht sich auf Kohl. 🥬";
+}
+
+function newQuestion() {
+    quizDone = false;
+    document.getElementById("quizResult").textContent = "";
+}
+    
+updateGame();
+</script>
+
+</body>
+</html>
